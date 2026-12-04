@@ -298,3 +298,296 @@ window.LESSONS.push(
       "The catch: all that fast switching can radiate RF noise, which can cause interference on the bands. Good filtering and a well-made supply matter in the shack."
     ] }
 );
+
+window.LESSONS.push(
+  // ── CHAPTER 6: RF OSCILLATORS ──
+  { id: "c6-1", track: "manual", ch: 6, title: "How an oscillator works", codes: ["2I5"],
+    body: [
+      "An oscillator makes a steady signal, at audio or radio frequency, out of a DC supply. Every transmitter and receiver has at least one.",
+      "The recipe: an amplifier, with some of its output fed back to its input in step, so it keeps itself going. That's positive feedback.",
+      "The feedback goes through something frequency-selective, usually a tuned circuit or a crystal, so the circuit only sustains one frequency.",
+      "The Colpitts oscillator is the one to know. Its tuned circuit has two capacitors in series across the coil, and the junction between them provides the feedback."
+    ] },
+  { id: "c6-2", track: "manual", ch: 6, title: "Crystals and VFOs", codes: ["3C1"],
+    body: [
+      "Quartz is piezoelectric: it flexes when a voltage is applied, and produces a voltage when it flexes. A thin slice vibrates at one very precise frequency set by its size.",
+      "A crystal oscillator is therefore extremely stable, but its frequency is fixed. It can only be pulled a tiny amount.",
+      "A variable frequency oscillator, or VFO, uses a tuned circuit with a variable capacitor or inductor. You can tune it across a band, but it's far less stable than a crystal.",
+      "So the trade-off is simple: crystal for stability, VFO for tuning."
+    ] },
+  { id: "c6-3", track: "manual", ch: 6, title: "Keeping an oscillator stable", codes: ["3C2"],
+    body: [
+      "Oscillators drift. As components warm up, their values change slightly, and so does the frequency. Vibration and changes in supply voltage move it too.",
+      "On a transmitter that matters: drift near a band edge could take you outside your allocation.",
+      "The cures: rigid mechanical construction, temperature-stable components, screening, a regulated power supply, and a buffer amplifier after the oscillator.",
+      "The buffer isolates the oscillator from later stages, so changes in their load can't pull its frequency about."
+    ] },
+  { id: "c6-4", track: "manual", ch: 6, title: "Digital synthesis", codes: ["3C3"],
+    body: [
+      "Modern radios often make their signals digitally. In direct digital synthesis, or DDS, the values of a waveform are held in a lookup table.",
+      "Those numbers are read out at high speed into a digital-to-analogue converter, which builds the waveform up step by step.",
+      "A low-pass filter after the converter smooths the steps and removes unwanted products.",
+      "Change the numbers and you change the frequency instantly, and the result is as stable as the crystal clock driving it."
+    ] },
+
+  // ── CHAPTER 7: TRANSMITTERS & RECEIVERS ──
+  { id: "c7-1", track: "manual", ch: 7, title: "Modulation: AM, SSB and CW", codes: ["3A3"],
+    body: [
+      "Modulation is how information is put onto a radio signal. CW, or Morse, simply switches the carrier on and off.",
+      "AM varies the carrier's strength with the audio. The result is a carrier plus two sidebands, one either side, each carrying the same information.",
+      "SSB removes the carrier and one sideband, keeping just one. All the power goes into what carries the information, and it needs only about half the bandwidth of AM.",
+      "From narrowest to widest: CW, then SSB at about 3 kilohertz, AM at about 6, and FM widest of all."
+    ] },
+  { id: "c7-2", track: "manual", ch: 7, title: "FM and deviation", codes: ["3A2", "3E3"],
+    body: [
+      "FM keeps the carrier's strength constant and wobbles its frequency in step with the audio.",
+      "How far the frequency swings is the deviation. Louder audio gives more deviation; the pitch of the audio sets how often it swings.",
+      "Too much deviation widens the signal and spills into neighbouring channels.",
+      "A simple way to make FM: feed the audio to a varicap diode in the oscillator's tuned circuit. As its capacitance changes, the frequency follows."
+    ] },
+  { id: "c7-3", track: "manual", ch: 7, title: "A CW transmitter and its amplifier", codes: ["3B1", "3F1"], gens: ["efficiency"],
+    body: [
+      "The simplest transmitter is for CW: an oscillator, often a buffer, then a power amplifier to drive the antenna, with a key to switch the signal on and off.",
+      "The power amplifier, or PA, turns DC power from the supply into RF power. It's never perfect: some always becomes heat.",
+      "Efficiency is RF out divided by DC in. A PA taking 100 watts of DC at 60 percent efficiency gives 60 watts of RF, and 40 watts of heat for the heatsink to get rid of."
+    ] },
+  { id: "c7-4", track: "manual", ch: 7, title: "Generating SSB", codes: ["3E1", "3E2"],
+    body: [
+      "SSB starts in a balanced modulator, which mixes the audio with a carrier but balances the carrier out. What comes out is two sidebands and no carrier.",
+      "A sideband filter then keeps just one. It's a sharp band-pass filter, usually made with quartz crystals.",
+      "Keep the sideband above the suppressed carrier and you have upper sideband, USB. Keep the one below and it's lower sideband, LSB.",
+      "The result is mixed up to the operating frequency and amplified."
+    ] },
+  { id: "c7-5", track: "manual", ch: 7, title: "What makes a good receiver", codes: ["3H2", "3H3", "3H4"],
+    body: [
+      "A basic receiver: the antenna feeds an RF amplifier, then a detector recovers the audio, then an audio amplifier drives the speaker.",
+      "Sensitivity is how well it picks up weak signals. Selectivity is how well it separates the wanted signal from others on nearby frequencies.",
+      "Tuned circuits with high Q give good selectivity. Low Q lets neighbouring stations through.",
+      "A very strong signal can overload a receiver and distort what you hear."
+    ] },
+  { id: "c7-6", track: "manual", ch: 7, title: "The superhet", codes: ["3I1", "3I2", "3I3"],
+    body: [
+      "Simple tuned circuits aren't selective enough at HF. The superhet solves that by converting every signal to one fixed frequency, the intermediate frequency, or IF.",
+      "A mixer combines the incoming signal with a local oscillator, producing their sum and difference. One of them is chosen as the IF. For a 14.2 megahertz signal and a 9 megahertz IF, the local oscillator could be at 5.2 megahertz.",
+      "The RF stage is broadly tuned and just selects a range including the wanted signal.",
+      "Because the IF never changes, very sharp fixed filters can be used there. That's where most of the selectivity comes from."
+    ] },
+  { id: "c7-7", track: "manual", ch: 7, title: "Detectors: getting the audio back", codes: ["3K1"], gens: ["bfo"],
+    body: [
+      "Each mode needs its own detector. AM uses a simple diode detector.",
+      "CW has no audio in it, just a carrier, so a beat frequency oscillator, or BFO, is set about a kilohertz away from the IF. The two beat together to give an audible tone.",
+      "SSB has no carrier, so one is put back in by a carrier insertion oscillator and combined in a product detector.",
+      "FM is recovered by a discriminator, which turns changes in frequency back into changes in voltage: the audio."
+    ] },
+  { id: "c7-8", track: "manual", ch: 7, title: "AGC, S-meters and RIT", codes: ["3L1", "3N1"],
+    body: [
+      "Signals arrive at wildly different strengths. Automatic gain control, AGC, measures the signal level and turns the receiver's gain down for strong signals and up for weak ones, keeping the audio fairly steady.",
+      "The same AGC voltage usually drives the S-meter, so it shows signal strength.",
+      "RIT, receiver incremental tuning, shifts your receive frequency slightly without moving your transmit frequency. It's handy when the other station is a little off frequency."
+    ] },
+  { id: "c7-9", track: "manual", ch: 7, title: "Software defined radio", codes: ["3M1", "3M2", "3M3"],
+    body: [
+      "A software defined radio, or SDR, digitises the signal and does most of the work in software.",
+      "Before the analogue-to-digital converter there's a low-pass filter. Anything above half the sampling rate would otherwise alias, appearing as a false signal on the wrong frequency.",
+      "A Fourier transform breaks the sampled signal into its separate frequencies. That gives the spectrum display, and the waterfall, which shows signals across a band scrolling over time.",
+      "In the frequency domain, a pure sine wave is a single line. Add a third harmonic and you see two lines: one at the fundamental and one at three times it."
+    ] },
+
+  // ── CHAPTER 8: GOOD RADIO HOUSEKEEPING ──
+  { id: "c8-1", track: "manual", ch: 8, title: "What EMC means", codes: ["6A1", "6A2", "6A4"],
+    body: [
+      "EMC, electromagnetic compatibility, is about all electronic equipment working properly side by side.",
+      "All electronic equipment can give out RF, its emissions, and can be affected by RF, which tests its immunity.",
+      "Immunity can be improved by screening and by filtering the power, signal and control leads.",
+      "Even equipment that meets the EMC standards can suffer if it's badly installed, for example with long, unscreened leads."
+    ] },
+  { id: "c8-2", track: "manual", ch: 8, title: "Recognising interference", codes: ["6B1", "6B2", "6B3"],
+    body: [
+      "If something misbehaves only while you transmit, your signal is getting into it.",
+      "SSB and AM are the usual culprits for speech appearing on hi-fis, phones and baby monitors. FM tends to cause clicks or a drop in volume instead.",
+      "Digital TV doesn't show patterning: it freezes, breaks into blocks, or the picture disappears. DAB radio tends to mute.",
+      "Interference coming the other way has its own sound. A brushed motor, such as a vacuum cleaner or drill, gives a rough buzzing noise."
+    ] },
+  { id: "c8-3", track: "manual", ch: 8, title: "How RF gets into equipment", codes: ["6C2"],
+    body: [
+      "RF usually gets in along the leads. Speaker wires, mains leads and aerial cables all act as accidental antennas.",
+      "Inside, a transistor or diode junction can rectify the RF, acting as a detector and turning your SSB into audible speech.",
+      "TV masthead amplifiers are a classic problem. They amplify everything they receive, including a nearby amateur signal, and overload.",
+      "Knowing the route in tells you where to fit the cure."
+    ] },
+  { id: "c8-4", track: "manual", ch: 8, title: "Curing breakthrough", codes: ["6D1", "6D2", "6D4"],
+    body: [
+      "Cures go at the affected equipment, where the RF gets in.",
+      "Wind the offending lead several turns through a ferrite ring, close to the equipment. That chokes common-mode currents flowing on the outside of the leads.",
+      "For a TV picking up your HF signal, fit a high-pass filter at the TV's aerial socket: it passes the TV signals and blocks your lower frequencies.",
+      "Testing into a dummy load, a non-reactive resistor of the right power rating, tells you whether the problem is radiated by the antenna or travelling along wires. And always be courteous with neighbours: that solves more EMC problems than any filter."
+    ] },
+  { id: "c8-5", track: "manual", ch: 8, title: "Earths, leads and antennas at home", codes: ["6E1", "6E2", "6E3"],
+    body: [
+      "Use screened cable between microphone and transmitter, so RF can't get into the audio.",
+      "A good RF earth is a short, thick connection to an earth rod close to the station. Never use gas or water pipes. A long earth lead has impedance at RF and can act as an antenna itself.",
+      "Many homes have PME wiring, protective multiple earthing. With PME, an outside earth rod connected to your equipment could carry dangerous currents if the supply's neutral fails. Follow the safe method in your manual's PME appendix.",
+      "Keep antennas away from the house wiring. Indoor and loft antennas couple strongly into it and are a common cause of EMC problems."
+    ] },
+  { id: "c8-6", track: "manual", ch: 8, title: "Mobile stations", codes: ["6F3"],
+    body: [
+      "In a car, connect the transceiver's power lead directly to the battery, with a fuse, rather than through the car's other circuits.",
+      "Check the car maker's guidance first. Strong RF could affect engine management, ABS or airbag systems.",
+      "A roof-mounted antenna in the centre of the roof gives the lowest RF field inside the car, because the metal roof screens the occupants."
+    ] },
+
+  // ── CHAPTER 9: HARMONICS AND SPURIOUS EMISSIONS ──
+  { id: "c9-1", track: "manual", ch: 9, title: "Harmonics", codes: ["3G2", "3G3"],
+    body: [
+      "Harmonics are whole-number multiples of your signal's frequency. A 7.1 megahertz transmitter can produce harmonics at 14.2, 21.3, 28.4 megahertz and beyond.",
+      "They can land in other amateur bands, or on frequencies used by other services, causing interference.",
+      "They're worse when an amplifier is overdriven into distortion.",
+      "The cure is a low-pass filter at the transmitter output. It passes the wanted frequency and blocks everything above it, including the harmonics. Any unwanted output like this is called a spurious emission."
+    ] },
+  { id: "c9-2", track: "manual", ch: 9, title: "Key clicks and chirp", codes: ["3G4", "3G5"],
+    body: [
+      "Switch a carrier on and off with perfectly sharp edges and you create sidebands spreading well either side. They're heard as clicks on nearby frequencies: key clicks.",
+      "The cure is shaping: give each Morse element gently sloped rise and fall. That keeps the signal narrow.",
+      "Chirp is a different fault. The frequency slides each time you key, because the oscillator is being disturbed, often by its supply voltage dipping.",
+      "The cure for chirp: a stable supply, a buffer stage, and keying a later stage rather than the oscillator itself."
+    ] },
+  { id: "c9-3", track: "manual", ch: 9, title: "Checking your own signal", codes: ["6D3"], ids: ["6D4-1"],
+    body: [
+      "The best way to see harmonics is a spectrum analyser. It shows strength against frequency, so each harmonic appears as its own line.",
+      "A general coverage receiver, or an SDR, can also listen for them on the harmonic frequencies.",
+      "An absorption wavemeter, a tuned circuit with a meter, quickly shows which band a signal is in, including harmonics.",
+      "A frequency counter is no use for this: it shows only one frequency, the strongest. Do these tests into a dummy load, so you're not radiating while you adjust."
+    ] },
+
+  // ── CHAPTER 10: ANTENNA MATCHING ──
+  { id: "c10-1", track: "manual", ch: 10, title: "Standing waves and SWR", codes: ["4E1"],
+    body: [
+      "If the antenna doesn't match the feeder's impedance, some of the power arriving at it is reflected back down the feeder.",
+      "The forward and reflected waves combine, adding in some places and cancelling in others, to form standing waves along the line.",
+      "SWR, standing wave ratio, measures the mismatch. 1 to 1 is perfect, with no reflected power. The higher the number, the more is reflected.",
+      "An SWR meter goes in the feeder between transmitter and antenna. Many transceivers cut their power when the SWR is high, to protect their output stage."
+    ] },
+  { id: "c10-2", track: "manual", ch: 10, title: "Antenna tuning units", codes: ["4F1"],
+    body: [
+      "An antenna tuning unit, or ATU, sits between the transmitter and the feeder. You adjust it for minimum reflected power at the transmitter.",
+      "It lets the transmitter see the load it wants, so you can use one antenna on bands where it isn't naturally resonant.",
+      "The catch: an ATU at the transmitter does nothing to the mismatch beyond it. The SWR on the feeder between the ATU and the antenna is unchanged.",
+      "In short, the ATU fools the transmitter, not the feeder."
+    ] },
+
+  // ── CHAPTER 11: FEEDERS AND BALUNS ──
+  { id: "c11-1", track: "manual", ch: 11, title: "Coax and twin feeder", codes: ["4A1", "4A3"],
+    body: [
+      "Coaxial cable has an inner conductor surrounded by a braid screen. The signal flows on the inner and on the inside of the braid, so the field stays inside the cable.",
+      "Amateur coax is normally 50 ohms. TV and satellite coax is 75 ohms.",
+      "Twin feeder, or ladder line, has two parallel wires. It doesn't radiate because the currents in the two wires are equal and opposite, so their fields cancel. Keep it clear of metal objects, which unbalance it.",
+      "A feeder's characteristic impedance depends on the size and spacing of its conductors, not on its length. At microwave frequencies, hollow metal waveguides can be used instead."
+    ] },
+  { id: "c11-2", track: "manual", ch: 11, title: "Feeder losses", codes: ["4A2"], gens: ["feeder"],
+    body: [
+      "Every feeder loses some power along the way, as heat. Loss increases with length, and with frequency.",
+      "Twin feeder has much lower loss than coax, one of its big advantages.",
+      "Losses are given in decibels. 3 decibels of loss halves the power: 100 watts in, 50 watts at the antenna. 10 decibels leaves just a tenth.",
+      "At VHF and UHF, use good low-loss cable and keep runs short."
+    ] },
+  { id: "c11-3", track: "manual", ch: 11, title: "Baluns and connectors", codes: ["4B1", "4H1"],
+    body: [
+      "A dipole is balanced; coax is unbalanced. Connect them directly and current can flow on the outside of the braid. The feeder then radiates, distorting the antenna pattern and causing EMC problems.",
+      "A balun, short for balanced to unbalanced, stops this. A choke balun, such as coax wound through ferrite, blocks current on the outside of the braid.",
+      "Use proper coax connectors, PL259 and SO239 on HF, or N-type for lower loss at UHF, so the screen stays continuous and the RF stays inside.",
+      "Seal outdoor joints well. Water in coax increases its losses."
+    ] },
+
+  // ── CHAPTER 12: ANTENNA CONCEPTS ──
+  { id: "c12-1", track: "manual", ch: 12, title: "Gain, ERP and EIRP", codes: ["4C3"], gens: ["erp"],
+    body: [
+      "An antenna doesn't create power. Gain means it concentrates power in some directions at the expense of others.",
+      "Gain is compared with a reference. An isotropic radiator is an imaginary point radiating equally in every direction: gain against it is in dBi. A half-wave dipole is the other reference: gain against it is in dBd.",
+      "A dipole has 2.15 decibels of gain over isotropic, so dBi is dBd plus 2.15.",
+      "ERP is the power reaching the antenna times its gain over a dipole. EIRP is the same against isotropic, so it's always 2.15 decibels higher."
+    ] },
+  { id: "c12-2", track: "manual", ch: 12, title: "Beams: beamwidth and front-to-back", codes: ["4C2"],
+    body: [
+      "A directional antenna, or beam, sends most of its power one way, in its main lobe.",
+      "Beamwidth is the angle between the half-power points either side of the main lobe: the points 3 decibels down from the maximum.",
+      "Front-to-back ratio compares the signal in the forward direction with the signal off the back, in decibels. A good beam also rejects signals from behind when receiving."
+    ] },
+  { id: "c12-3", track: "manual", ch: 12, title: "Dipoles and radiation angle", codes: ["4C4", "4C5"],
+    body: [
+      "The half-wave dipole is the basic antenna: two quarter-wave halves, fed in the centre.",
+      "In free space its feed impedance is about 73 ohms. Near the ground, in practice, it's often close to 50 ohms, a good match for coax.",
+      "For long-distance HF contacts you want a low angle of radiation, sending the signal towards the horizon rather than up into the sky.",
+      "Raising an HF antenna higher above ground generally lowers its angle of radiation."
+    ] },
+  { id: "c12-4", track: "manual", ch: 12, title: "The Yagi", codes: ["4D1"],
+    body: [
+      "A Yagi has one driven element, the only one connected to the feeder, plus parasitic elements that aren't connected.",
+      "Behind it is the reflector, slightly longer than the driven element. In front are one or more directors, slightly shorter.",
+      "Remember: the reflector is roomier, the director diminutive.",
+      "More directors on a longer boom give more gain and a narrower beam."
+    ] },
+  { id: "c12-5", track: "manual", ch: 12, title: "Traps and multiband antennas", codes: ["4D2"],
+    body: [
+      "A trap is a parallel tuned circuit placed in an antenna element.",
+      "At its resonant frequency it has a very high impedance, so it effectively cuts the element off at that point. On other bands, signals pass through it.",
+      "So a trap dipole has a different electrical length on each band, letting one antenna work on several.",
+      "Count the bands: a dipole with one trap each side works on two bands; two traps each side gives three."
+    ] },
+
+  // ── CHAPTER 13: PROPAGATION ──
+  { id: "c13-1", track: "manual", ch: 13, title: "Radio waves and polarisation", codes: ["5A4"],
+    body: [
+      "A radio wave is an electric field and a magnetic field, at right angles to each other, and both at right angles to the direction the wave travels.",
+      "Polarisation is the direction of the electric field. A horizontal dipole gives horizontal polarisation; a vertical antenna gives vertical.",
+      "At VHF and UHF, matching the other station's polarisation matters. Get it wrong and the signal drops a lot. FM mobiles usually use vertical; SSB stations usually horizontal."
+    ] },
+  { id: "c13-2", track: "manual", ch: 13, title: "Ground wave and the skip zone", codes: ["5A2", "5A3"],
+    body: [
+      "Ground wave follows the curve of the Earth. It's what you're using when a station a few kilometres away is heard steadily.",
+      "Losses rise with frequency, so ground wave goes furthest on the low bands, and over sea water, which conducts well.",
+      "Sky wave goes up to the ionosphere and comes back down a long way off.",
+      "In between is the skip zone: too far for ground wave, too near for the sky wave to come down. Nothing is heard there."
+    ] },
+  { id: "c13-3", track: "manual", ch: 13, title: "The ionosphere and the sun", codes: ["5B1", "5B2"],
+    body: [
+      "The ionosphere is a set of layers high in the atmosphere, ionised by radiation from the sun. From the bottom up: D, E, F1 and F2.",
+      "Ionised layers bend HF signals back towards Earth. The highest frequency that comes back over a given path is the maximum usable frequency, the MUF. Above it, signals go straight through.",
+      "The sun runs in a roughly 11-year sunspot cycle. More sunspots mean more ionisation and a higher MUF, so the higher HF bands like 10 metres open up."
+    ] },
+  { id: "c13-4", track: "manual", ch: 13, title: "Layers, hops, day and night", codes: ["5B3", "5B4"],
+    body: [
+      "One hop off the E layer reaches up to about 2,000 kilometres. One hop off the F2 layer, much higher, reaches about 4,000. Several hops can take a signal around the world.",
+      "The D layer, lowest of all, forms in daylight and absorbs the lower HF bands. At night it disappears, which is why 80 and 160 metres open up for long distances after dark.",
+      "F1 and F2 merge into a single F layer at night.",
+      "The lowest usable frequency, the LUF, is set by absorption. If the LUF rises above the MUF, no sky-wave path is possible on that route."
+    ] },
+  { id: "c13-5", track: "manual", ch: 13, title: "Sporadic E and VHF", codes: ["5B5", "5C3"],
+    body: [
+      "VHF and UHF aren't normally returned by the ionosphere, so range is roughly line of sight, a little beyond the horizon. Height is everything.",
+      "In summer, patches of intense ionisation called sporadic E can suddenly open 10 metres, 6 metres and sometimes 2 metres over a single hop of up to about 2,000 kilometres.",
+      "High-pressure weather with a temperature inversion can bend or duct VHF far beyond the horizon. That's tropospheric propagation, or a lift.",
+      "Reflections off buildings, hills and aircraft cause multipath: delayed copies of the signal that make it fade or flutter."
+    ] },
+
+  // ── CHAPTER 14: MEASUREMENTS ──
+  { id: "c14-1", track: "manual", ch: 14, title: "Using a multimeter", codes: ["9A1", "9A2", "9A3"],
+    body: [
+      "Set the multimeter's function and range before connecting it.",
+      "To measure voltage, connect it across the component, in parallel. A voltmeter has a high resistance so it barely disturbs the circuit.",
+      "To measure current, break the circuit and put the meter in series. An ammeter has a very low resistance, so connecting it across a supply would short it out.",
+      "Measure resistance with the power off. And for tuning to a peak, an analogue meter's needle beats flickering digits."
+    ] },
+  { id: "c14-2", track: "manual", ch: 14, title: "Power from meter readings", codes: ["9A5"], gens: ["power"],
+    body: [
+      "With a voltmeter and an ammeter you can work out power: watts equals volts times amps.",
+      "12 volts at 2.5 amps is 30 watts.",
+      "That's a handy check on how much a transceiver or amplifier is drawing from its supply, and, together with the RF output, its efficiency."
+    ] },
+  { id: "c14-3", track: "manual", ch: 14, title: "Decibels", codes: ["9B1"], gens: ["dbRatio", "dbW"],
+    body: [
+      "Decibels describe ratios of power. You only need two facts: 3 decibels doubles the power, and 10 decibels multiplies it by ten.",
+      "Build the rest from those. 6 decibels is times 4; 13 is times 20; 20 is times 100. A loss works the other way: minus 3 halves, minus 10 is a tenth.",
+      "In a system, gains and losses simply add up. 10 decibels of gain then 3 of loss is 7 decibels overall, about 5 times.",
+      "dBW is relative to 1 watt: 10 watts is 10 dBW, 100 watts is 20 dBW, and each doubling adds 3."
+    ] }
+);
