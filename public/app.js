@@ -393,7 +393,7 @@
       <p class="intro">Bite-size lessons in the same order as the Intermediate Licence Manual. Have a guess first, read or listen, then answer the questions straight away. Those cards then come back in your daily sessions.</p>
       ${list.map(l => { const head = l.ch !== lastCh ? `${lastCh ? "</div>" : ""}<h2>Chapter ${l.ch}: ${esc(MANUAL[l.ch])}</h2><div class="list">` : ""; lastCh = l.ch;
         return head + `<button class="row" data-act="lesson" data-id="${l.id}"><span class="num">${S.lessons[l.id] ? "✓" : l.id.split("-")[1]}</span><span>${esc(l.title)}<small>${lessonCards(l).length} questions</small></span></button>`; }).join("")}</div>
-      <p class="small">Chapters 5 onwards are on the way.</p>`;
+      <p class="small">Chapters 6 onwards are on the way.</p>`;
       return;
     }
     app.innerHTML = `

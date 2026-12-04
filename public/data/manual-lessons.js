@@ -233,3 +233,68 @@ window.LESSONS.push(
       "More bits per sample means finer steps in level. A higher sampling rate means finer steps in time. Both make the copy more accurate; the error left over is a form of distortion."
     ] }
 );
+
+window.LESSONS.push(
+  // ── CHAPTER 5: SEMICONDUCTORS ──
+  { id: "c5-1", track: "manual", ch: 5, title: "Diodes: one-way valves", codes: ["2I1"],
+    body: [
+      "Semiconductors such as silicon conduct somewhere between a metal and an insulator. Adding tiny amounts of other elements makes P-type or N-type material, and where the two meet you get a PN junction: a diode.",
+      "Right at the junction is a thin region with no free charges, the depletion layer. It acts as a barrier.",
+      "Make the anode more positive than the cathode, forward bias, and once about 0.6 volts has overcome the depletion layer, a silicon diode conducts. Reverse it and the layer widens, so almost no current flows.",
+      "Conducting one way only is how a diode turns AC into DC. That's called rectification."
+    ] },
+  { id: "c5-2", track: "manual", ch: 5, title: "Varicap diodes", codes: ["2I2"],
+    body: [
+      "A reverse-biased diode behaves like a small capacitor. The depletion layer is the insulator, with conducting material either side.",
+      "Turn up the reverse voltage and the depletion layer gets wider, like moving capacitor plates apart. So the capacitance falls.",
+      "A varicap, or varactor, diode is made to do exactly this. A voltage sets the capacitance, so a tuned circuit can be tuned by a voltage instead of a knob.",
+      "Feed audio onto a varicap in an oscillator and the frequency wobbles in step: that's one way to make FM."
+    ] },
+  { id: "c5-3", track: "manual", ch: 5, title: "Transistors and current gain", codes: ["2I3"],
+    body: [
+      "A bipolar transistor has three connections: base, collector and emitter. It comes in two types, NPN and PNP; they work the same way with the polarities reversed.",
+      "A small current into the base controls a much larger current flowing from collector to emitter. That's amplification.",
+      "The current gain, beta, is collector current divided by base current. With beta at 100, 20 microamps into the base allows 2 milliamps through the collector.",
+      "Both currents leave by the emitter, so emitter current is base current plus collector current."
+    ] },
+  { id: "c5-4", track: "manual", ch: 5, title: "Biasing a transistor amplifier", codes: ["2I4"], gens: ["beta"],
+    body: [
+      "Before a transistor can amplify, it needs the right steady DC voltages and currents to sit at. Setting those up is called biasing.",
+      "In a common emitter amplifier, the collector usually rests at about half the supply voltage. Then the signal has room to swing both up and down without clipping.",
+      "Working out the collector resistor: the voltage it has to drop, divided by the collector current. On a 12 volt supply with 2 milliamps flowing, dropping 6 volts needs 3 kilohms.",
+      "And if you know the base current and beta, the collector current is simply beta times the base current."
+    ] },
+  { id: "c5-5", track: "manual", ch: 5, title: "Integrated circuits", codes: ["2I6"],
+    body: [
+      "An integrated circuit, or IC, puts many transistors, diodes and resistors onto a single slice of silicon in one package.",
+      "One IC can be a complete amplifier, an oscillator, a voltage regulator, or a whole digital processor.",
+      "Some parts can't be squeezed onto a chip: big inductors, transformers and large capacitors stay outside as separate components."
+    ] },
+  { id: "c5-6", track: "manual", ch: 5, title: "Batteries", codes: ["2J1"],
+    body: [
+      "A battery's capacity is given in ampere-hours. A 7 amp-hour battery could supply about 1 amp for 7 hours, or half an amp for about 14.",
+      "In practice you get less at high currents, so treat the rating as a guide.",
+      "Batteries in series add their voltages: two 6 volt batteries make 12 volts. In parallel, the voltage stays the same and the capacity adds up.",
+      "Remember the safety side from chapter 3: car batteries can deliver huge currents, and give off hydrogen when charging."
+    ] },
+  { id: "c5-7", track: "manual", ch: 5, title: "Rectifiers", codes: ["2J2"], ids: ["2I1-1"],
+    body: [
+      "A mains power supply starts with a transformer to bring 230 volts down to a safer level, then a rectifier to turn the AC into DC.",
+      "A half-wave rectifier is a single diode. It uses only one half of each cycle, so you get 50 pulses a second, with gaps between.",
+      "A full-wave rectifier uses both halves. One version uses two diodes and a centre-tapped transformer; the bridge rectifier uses four diodes. Either way, you get 100 pulses a second from 50 hertz mains.",
+      "Because the gaps are shorter, full-wave and bridge rectifiers need a smaller smoothing capacitor than half-wave for the same result."
+    ] },
+  { id: "c5-8", track: "manual", ch: 5, title: "Smoothing and regulation", codes: ["2J3"], ids: ["2J4-2", "2J4-3"],
+    body: [
+      "Straight out of the rectifier, DC is lumpy. A large reservoir capacitor charges up on each peak and feeds the load in between, filling in the gaps.",
+      "What's left is a small up-and-down called ripple. A bigger capacitor, or full-wave rectification, means less ripple.",
+      "A regulator then holds the output steady, even when the load current or the mains voltage changes.",
+      "In a linear supply, most of the regulating is often done by a single IC, such as the familiar three-legged regulator chips."
+    ] },
+  { id: "c5-9", track: "manual", ch: 5, title: "Switch-mode power supplies", ids: ["2J4-1", "2J4-4"],
+    body: [
+      "A switch-mode supply chops the power on and off at a high frequency, tens of kilohertz or more, instead of working at 50 hertz.",
+      "At that speed a small ferrite transformer does the job of a heavy iron one. So switch-mode supplies are smaller, lighter and more efficient than linear ones, and run cooler.",
+      "The catch: all that fast switching can radiate RF noise, which can cause interference on the bands. Good filtering and a well-made supply matter in the shack."
+    ] }
+);
