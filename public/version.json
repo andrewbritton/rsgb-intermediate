@@ -5,12 +5,13 @@
       "version": 2,
       "date": "2026-12-06",
       "notify": true,
-      "audio": false,
-      "title": "Update notices",
+      "audio": true,
+      "title": "Manual lessons, EX308 booklet and more",
       "lines": [
-        "When there's an important update, you'll see a short note like this with a one-tap Update now button.",
-        "If an update brings new audio, you'll be asked before anything downloads.",
-        "Settings now has a What's new list."
+        "Manual lessons now cover every chapter, 1 to 14, all voiced by Cori.",
+        "Tap 📖 EX308 at the top of any screen to open the reference booklet inside the app, with frequency search.",
+        "Got an answer wrong and think the question's at fault? Tap “I think this answer is wrong or confusing”. You can also suggest features in Settings.",
+        "From now on, important updates show a note like this with a one-tap Update now button."
       ]
     }
   ]
