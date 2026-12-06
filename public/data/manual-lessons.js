@@ -226,12 +226,6 @@ window.LESSONS.push(
       "A band-pass filter passes one range of frequencies and rejects those either side. A band-stop, or notch, filter does the opposite: it cuts out one narrow band.",
       "You'll meet these again. A low-pass filter after a transmitter removes harmonics. A high-pass filter on a TV aerial keeps HF signals out."
     ] },
-  { id: "c4-14", track: "manual", ch: 4, title: "Sampling: analogue into digital", codes: ["2F1"],
-    body: [
-      "To process a signal digitally, it's measured, or sampled, many times a second, and each sample is stored as a number.",
-      "To capture a signal properly, you must sample at more than twice its highest frequency. That minimum is the Nyquist rate. A 3 kilohertz audio signal needs more than 6 kilohertz sampling.",
-      "More bits per sample means finer steps in level. A higher sampling rate means finer steps in time. Both make the copy more accurate; the error left over is a form of distortion."
-    ] }
 );
 
 window.LESSONS.push(
@@ -391,6 +385,12 @@ window.LESSONS.push(
       "Signals arrive at wildly different strengths. Automatic gain control, AGC, measures the signal level and turns the receiver's gain down for strong signals and up for weak ones, keeping the audio fairly steady.",
       "The same AGC voltage usually drives the S-meter, so it shows signal strength.",
       "RIT, receiver incremental tuning, shifts your receive frequency slightly without moving your transmit frequency. It's handy when the other station is a little off frequency."
+    ] },
+  { id: "c4-14", track: "manual", ch: 7, title: "Sampling: analogue into digital", codes: ["2F1"],
+    body: [
+      "To process a signal digitally, it's measured, or sampled, many times a second, and each sample is stored as a number.",
+      "To capture a signal properly, you must sample at more than twice its highest frequency. That minimum is the Nyquist rate. A 3 kilohertz audio signal needs more than 6 kilohertz sampling.",
+      "More bits per sample means finer steps in level. A higher sampling rate means finer steps in time. Both make the copy more accurate; the error left over is a form of distortion."
     ] },
   { id: "c7-9", track: "manual", ch: 7, title: "Software defined radio", codes: ["3M1", "3M2", "3M3"],
     body: [
