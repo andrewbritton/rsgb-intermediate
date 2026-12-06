@@ -119,3 +119,10 @@ h2 { font: 600 13px var(--mono); text-transform: uppercase; letter-spacing: .08e
 .suggest.warm { margin: 8px 0 14px; }
 .set-card { margin-top: 14px; }
 .set-h { margin: 0 0 12px; }
+.update { text-align: left; }
+.up-icon { font-size: 26px; color: var(--amber); line-height: 1; margin-bottom: 4px; }
+.up-h { font: 600 16px var(--sans); text-transform: none; letter-spacing: 0; color: var(--text); margin: 12px 0 4px; }
+.up-list { margin: 0 0 8px; padding-left: 20px; font-size: 15px; }
+.up-list li { margin: 3px 0; }
+.wn { margin-bottom: 12px; }
+.wn .tag { margin-bottom: 2px; }

@@ -241,7 +241,7 @@
 
   /* ── VIEWS ── */
   let view = "home", ctx = {};
-  function go(v, c = {}) { hush(); clearInterval(ctx.timer); view = v; ctx = c; render(); window.scrollTo(0, 0); }
+  function go(v, c = {}) { hush(); clearInterval(ctx.timer); view = v; ctx = c; render(); window.scrollTo(0, 0); if (pendingUpdate && !updateBusy()) showUpdatePrompt(pendingUpdate); }
 
   function render() {
     ({ home, session, card: session, done, lessons, lesson, sections, mock, mockdone, listen, settings, calc }[view] || home)();
@@ -610,10 +610,20 @@
         <p class="small">Do this on Wi-Fi before a flight or a trip with no signal. If new lessons have been added since, download again to get their audio.</p>
       </article>
       <article class="card set-card">
+        <h2 class="set-h">What's new</h2>
+        <div id="whats-new"><p class="small">Loading…</p></div>
+        <p class="small">You're on version ${window.APP_VERSION || 1}.</p>
+      </article>
+      <article class="card set-card">
         <h2 class="set-h">Account</h2>
         <p class="small">Signed in as <b>${esc(USER)}</b>. Progress syncs between your devices. ${Object.keys(S.items).length} of ${ALL_KEYS.length} cards started.</p>
         <button class="go alt" data-act="logout">Log out</button>
       </article>`;
+    (latestNotes ? Promise.resolve() : fetchVersion().catch(() => {})).then(() => {
+      const el = $("#whats-new"); if (!el) return;
+      const notes = (latestNotes || []).filter(n => n.notify).sort((a, b) => b.version - a.version).slice(0, 10);
+      el.innerHTML = notes.length ? notes.map(n => `<div class="wn"><div class="tag">${esc(new Date(n.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}</div><b>${esc(n.title)}</b><ul class="up-list">${(n.lines || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`).join("") : `<p class="small">Nothing to show yet.</p>`;
+    });
     offlineStatus().then(o => {
       const st = $("#offline-status"); if (!st) return;
       st.textContent = !o ? "Not available on this device." : o.saved === o.total ? "All saved: the app and its audio work with no signal." : o.saved ? `${o.saved} of ${o.total} clips downloaded. Tap Download to finish.` : "Not saved yet. Without signal, the phone voice is used.";
@@ -702,7 +712,7 @@
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   // Keep a copy of the whole app so it opens with no signal. Pages reached through the login
   // redirect aren't stored by the service worker, so the app files are fetched directly here.
-  const SHELL = ["/", "/index.html", "/app.js", "/style.css", "/data/sections.js", "/data/questions.js", "/data/generators.js",
+  const SHELL = ["/", "/index.html", "/app.js", "/style.css", "/version.json", "/data/version.js", "/data/sections.js", "/data/questions.js", "/data/generators.js",
     "/data/lessons.js", "/data/manual-lessons.js", "/data/ex308.js", "/manifest.webmanifest", "/icon.svg", "/icon-180.png", "/icon-192.png", "/audio/manifest.json"];
   async function cacheShell() {
     if (!("caches" in window) || !navigator.onLine) return;
@@ -720,14 +730,14 @@
   function opGet() { try { return JSON.parse(localStorage.getItem(OP) || "{}"); } catch { return {}; } }
   function opSet(patch) { try { localStorage.setItem(OP, JSON.stringify({ ...opGet(), ...patch })); } catch {} }
   function noteAudioUsed() { if (!opGet().firstAudio) opSet({ firstAudio: Date.now() }); }
-  const PROMPTS = {
+  const PROMPTS = () => ({
     first: { title: "One quick thing before you start",
-      text: "Would you like the whole course, including the spoken lessons and questions, saved on this phone? Then it'll work even with no signal. It takes about 45 MB and a minute on Wi-Fi. You can always do it later in Settings.",
+      text: `Would you like the whole course, including the spoken lessons and questions, saved on this phone? Then it'll work even with no signal. It takes about ${audioMB()} MB and a minute or two on Wi-Fi. You can always do it later in Settings.`,
       no: "Skip for now" },
     second: { title: "You've recently used the spoken content",
-      text: "Would you like to save it on this phone so it works with no signal, in the car or anywhere? It's about 45 MB and takes a minute on Wi-Fi. You can always do it later in Settings.",
+      text: `Would you like to save it on this phone so it works with no signal, in the car or anywhere? It's about ${audioMB()} MB and takes a minute or two on Wi-Fi. You can always do it later in Settings.`,
       no: "No thanks" },
-  };
+  });
   async function maybePromptOffline() {
     if (!navigator.onLine || !("caches" in window)) return;
     for (let i = 0; i < 40 && !clips; i++) await new Promise(r => setTimeout(r, 250));
@@ -740,7 +750,7 @@
     else if (!st.second && st.firstAudio && Date.now() - st.firstAudio >= 864e5) showOfflinePrompt("second");
   }
   function showOfflinePrompt(kind) {
-    const t = PROMPTS[kind];
+    const t = PROMPTS()[kind];
     const back = document.createElement("div");
     back.className = "modal-back";
     back.innerHTML = `
@@ -764,6 +774,96 @@
     };
   }
   setTimeout(() => maybePromptOffline().catch(() => {}), 1500);
+
+  /* ── UPDATES ──
+     /version.json lists release notes. Important ones ("notify") get a pop-up with Update now / Not now;
+     the rest install quietly the next time the app starts. Never shown mid-session. New audio is always
+     offered as a separate question after the update, never downloaded unasked. */
+  const UP = "rsgb-update";
+  const upGet = () => { try { return JSON.parse(localStorage.getItem(UP) || "{}"); } catch { return {}; } };
+  const upSet = patch => { try { localStorage.setItem(UP, JSON.stringify({ ...upGet(), ...patch })); } catch {} };
+  let pendingUpdate = null, latestNotes = null;
+  const updateBusy = () => ["session", "card", "lesson", "mock", "listen"].includes(view) || !!document.querySelector(".modal-back");
+  async function fetchVersion() {
+    const r = await fetch("/version.json", { credentials: "same-origin", cache: "no-store" });
+    if (!r.ok) return null;
+    const v = await r.json();
+    latestNotes = v.notes || [];
+    return v;
+  }
+  async function checkForUpdate() {
+    if (!navigator.onLine) return;
+    let v; try { v = await fetchVersion(); } catch { return; }
+    if (!v || !(v.version > (window.APP_VERSION || 0))) return;
+    const notes = (v.notes || []).filter(n => n.version > window.APP_VERSION && n.notify);
+    if (!notes.length) { cacheShell().catch(() => {}); return; }   // quiet update: picked up next time the app starts
+    const st = upGet();
+    if (st.snoozed === v.version && Date.now() - (st.at || 0) < 864e5) return;   // "Not now": ask again tomorrow
+    pendingUpdate = { version: v.version, notes };
+    if (!updateBusy()) showUpdatePrompt(pendingUpdate);
+  }
+  function showUpdatePrompt(u) {
+    pendingUpdate = null;
+    if (document.querySelector(".modal-back")) return;
+    const notes = u.notes.slice().sort((a, b) => b.version - a.version).slice(0, 3);
+    const hasAudio = u.notes.some(n => n.audio);
+    const back = document.createElement("div");
+    back.className = "modal-back";
+    back.innerHTML = `
+      <div class="card modal update" role="dialog" aria-modal="true" aria-labelledby="up-title">
+        <div class="up-icon" aria-hidden="true">↻</div>
+        <h1 id="up-title">Update available</h1>
+        ${notes.map(n => `<h2 class="up-h">${esc(n.title)}</h2><ul class="up-list">${(n.lines || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`).join("")}
+        ${hasAudio ? `<p class="small">Includes new audio. You'll be asked before it downloads.</p>` : ""}
+        <p class="small" id="up-status"></p>
+        <button class="go" id="up-now">Update now</button>
+        <button class="go alt" id="up-later">Not now</button>
+      </div>`;
+    document.body.appendChild(back);
+    back.querySelector("#up-later").onclick = () => { upSet({ snoozed: u.version, at: Date.now() }); back.remove(); };
+    back.querySelector("#up-now").onclick = async e => {
+      const btn = e.currentTarget;
+      btn.disabled = true; btn.textContent = "Updating…";
+      back.querySelector("#up-later").hidden = true;
+      back.querySelector("#up-status").textContent = "Saving your progress, then fetching the new version.";
+      save();
+      try { await push(); } catch {}
+      try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch {}
+      try { await cacheShell(); } catch {}
+      upSet({ snoozed: null, offerAudio: hasAudio ? u.version : null });
+      location.reload();
+    };
+  }
+  // After an update that brought new audio: offer it, but only to phones that had saved audio for offline.
+  async function maybeOfferNewAudio() {
+    const st = upGet();
+    if (!st.offerAudio || !navigator.onLine || !("caches" in window)) return;
+    for (let i = 0; i < 40 && !clips; i++) await new Promise(r => setTimeout(r, 250));
+    const o = clips && await offlineStatus();
+    upSet({ offerAudio: null });
+    if (!o || !o.saved || o.saved >= o.total || document.querySelector(".modal-back")) return;
+    const mb = Math.max(1, Math.round((o.total - o.saved) * 0.016));
+    const back = document.createElement("div");
+    back.className = "modal-back";
+    back.innerHTML = `
+      <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="na-title">
+        <h1 id="na-title">Download the new audio?</h1>
+        <p id="na-text">This update added new recordings. Download them now (about ${mb} MB) so they work with no signal? Best done on Wi-Fi. You can also do it later in Settings.</p>
+        <button class="go" id="na-yes">Download</button>
+        <button class="go alt" id="na-no">Not now</button>
+      </div>`;
+    document.body.appendChild(back);
+    back.querySelector("#na-no").onclick = () => back.remove();
+    back.querySelector("#na-yes").onclick = async e => {
+      const btn = e.currentTarget, text = back.querySelector("#na-text");
+      btn.disabled = true; back.querySelector("#na-no").hidden = true;
+      const failed = await saveOffline((d, n) => { text.textContent = `Downloading… ${d} of ${n} clips. Keep the app open until it finishes.`; });
+      text.textContent = failed ? `${failed} clips couldn't be downloaded. You can finish this later in Settings.` : "All saved: the new audio works with no signal.";
+      btn.disabled = false; btn.textContent = "Done"; btn.onclick = () => back.remove();
+    };
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
+  setTimeout(() => { maybeOfferNewAudio().catch(() => {}); checkForUpdate(); }, 2500);
 
   // deep link from the reminder: /?start=daily
   if (new URLSearchParams(location.search).get("start") === "daily") { render(); setTimeout(() => app.querySelector('[data-act="daily"]')?.click(), 50); }

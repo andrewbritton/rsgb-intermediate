@@ -31,3 +31,11 @@ Each person has their own username, password and progress.
 - `netlify/functions/auth.mjs`: sign up, log in, log out (accounts in Netlify Blobs)
 - `netlify/lib/session.js`: signed login cookies
 - `netlify/functions/progress.mjs`: each person's progress sync via Netlify Blobs
+
+## Releasing an update
+
+Every deploy that people should know about gets a release note, so the app can show its "Update available" pop-up:
+
+1. Bump `window.APP_VERSION` in `public/data/version.js`.
+2. In `public/version.json`, set `version` to the same number and add a note: `version`, `date`, `title`, two or three plain-English `lines`, `notify` (true for important updates: new content or features, changes people will notice, corrected answers; false for typos and behind-the-scenes fixes) and `audio` (true if it brings new Cori recordings).
+3. Push once. Important updates show the pop-up (never mid-session); quiet ones install the next time the app starts. New audio is only ever offered, never downloaded unasked.

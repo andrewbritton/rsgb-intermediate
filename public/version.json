@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "notes": [
+    {
+      "version": 2,
+      "date": "2026-12-06",
+      "notify": true,
+      "audio": false,
+      "title": "Update notices",
+      "lines": [
+        "When there's an important update, you'll see a short note like this with a one-tap Update now button.",
+        "If an update brings new audio, you'll be asked before anything downloads.",
+        "Settings now has a What's new list."
+      ]
+    }
+  ]
+}
