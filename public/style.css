@@ -126,3 +126,51 @@ h2 { font: 600 13px var(--mono); text-transform: uppercase; letter-spacing: .08e
 .up-list li { margin: 3px 0; }
 .wn { margin-bottom: 12px; }
 .wn .tag { margin-bottom: 2px; }
+.top-r { display: flex; align-items: center; gap: 10px; }
+.ex-btn { font: 600 13px var(--mono); padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+.field.check { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; }
+.field.check input { margin-top: 4px; width: 20px; height: 20px; }
+.field.check small { grid-column: 2; font-size: 13px; }
+html.ex-open, html.ex-open body { overflow: hidden; }
+.ex-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-end; justify-content: center; }
+.ex-sheet { width: 100%; max-width: 680px; height: 92vh; height: 92dvh; background: var(--bg); border-radius: 18px 18px 0 0; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .22s ease-out; padding-bottom: env(safe-area-inset-bottom); }
+.ex-in .ex-sheet { transform: none; }
+.ex-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px; }
+.ex-head b { font: 600 15px var(--mono); }
+.ex-close { border: 0; background: var(--amber); color: #1a1206; font-weight: 600; padding: 8px 14px; border-radius: 10px; }
+.ex-tabs { display: flex; gap: 6px; padding: 6px 12px 10px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.ex-tab { flex: none; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 12px; font-size: 14px; }
+.ex-tab[aria-selected="true"] { background: var(--amber); border-color: var(--amber); color: #1a1206; font-weight: 600; }
+.ex-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 12px 24px; }
+.ex-search { display: grid; gap: 4px; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+.ex-search input { font: inherit; font-size: 17px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.ex-hint { font-size: 13px; color: var(--red); margin: 2px 0 8px; min-height: 1em; }
+.ex-tablewrap { overflow-x: auto; }
+.ex-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ex-table th { text-align: left; font: 600 12px var(--mono); color: var(--muted); padding: 6px; border-bottom: 1px solid var(--line); position: sticky; top: -12px; background: var(--bg); }
+.ex-table td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ex-band { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.ex-note td { font-size: 13px; color: var(--muted); padding-top: 0; }
+tr:has(+ .ex-note) td { border-bottom: 0; }
+.ex-hit td { background: color-mix(in srgb, var(--amber) 22%, transparent); }
+.ex-h { font: 600 16px var(--sans); margin: 16px 0 8px; }
+.ex-formulae { display: grid; gap: 6px; }
+.ex-f { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: baseline; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.ex-fname { font-size: 14px; color: var(--muted); }
+.ex-fx { font: 600 15px var(--mono); text-align: right; }
+.ex-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); margin-right: 8px; vertical-align: -2px; }
+.ex-foot { font-size: 13px; color: var(--muted); margin: 8px 0; }
+.ex-pdf { font-size: 14px; margin-top: 18px; color: var(--muted); }
+.ex-plan td, .ex-table td { white-space: pre-line; }
+.ex-ntitle { font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+.ex-fx sub, .ex-fx sup { font-size: 70%; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 90%; margin: 0 2px; }
+.fr > span:first-child { border-bottom: 1px solid currentColor; padding: 0 2px; }
+.ex-tab { padding: 7px 11px; font-size: 13.5px; }
+.ex-sched { display: grid; gap: 8px; }
+.ex-row { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; scroll-margin: 12px; }
+.ex-row .ex-band { font: 600 15px var(--mono); margin-bottom: 4px; }
+.ex-row dl { display: grid; grid-template-columns: 74px 1fr; gap: 3px 10px; margin: 0; font-size: 14px; }
+.ex-row dt { color: var(--muted); font-size: 12.5px; padding-top: 1px; }
+.ex-row dd { margin: 0; white-space: pre-line; }
+.ex-row.ex-hit { background: color-mix(in srgb, var(--amber) 22%, var(--panel)); border-color: var(--amber); }

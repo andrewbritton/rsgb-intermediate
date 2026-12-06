@@ -278,7 +278,7 @@
       <h2>Section readiness</h2>
       <div class="bars">${SECTIONS.map(s => { const p = readiness(s.n); return `<button class="bar" data-act="drill" data-sec="${s.n}"><span class="bl">${s.n}. ${s.short}</span><span class="bt"><span style="width:${p}%" class="${p >= 70 ? "ok" : p >= 35 ? "mid" : ""}"></span></span><span class="bn">${p}%</span></button>`; }).join("")}</div>
       ${S.mocks.length ? `<h2>Mock results</h2><div class="mocks">${S.mocks.slice(-5).map(m => `<span class="${m.score >= 28 ? "pass" : "fail"}">${m.score}/46</span>`).join("")}</div>` : ""}
-      <p class="foot"><button class="link" data-go="settings">Settings</button> · <a href="https://rsgb.services/public/exams/exam-forms/260122_EX308_Intermediate_v1.pdf" target="_blank" rel="noopener">EX308 booklet</a> · <a href="https://rsgb.org/main/clubs-training/training-resources/mock-exams/" target="_blank" rel="noopener">RSGB mock papers</a></p>`;
+      <p class="foot"><button class="link" data-go="settings">Settings</button> · <button class="link" data-act="ex308">EX308 booklet</button> · <a href="https://rsgb.org/main/clubs-training/training-resources/mock-exams/" target="_blank" rel="noopener">RSGB mock papers</a></p>`;
   }
 
   /* Session: works for daily review, section drills, calc and booklet drills */
@@ -464,7 +464,7 @@
       <div class="crumb"><button class="link" data-go="home">‹ Home</button><span>Mock exam</span><span></span></div>
       <article class="card center">
         <h1>46 questions · 90 minutes</h1>
-        <p>Weighted exactly like the real paper. Pass mark is 28. Have your EX308 booklet open in another tab, just like the real thing.</p>
+        <p>Weighted exactly like the real paper. Pass mark is 28. The EX308 booklet is a tap away at the top, just like the real thing (search is switched off).</p>
         <button class="go" data-act="mock-start">Start mock</button>
         <p class="small">For a full dress rehearsal, also sit the three <a href="https://rsgb.org/main/clubs-training/training-resources/mock-exams/" target="_blank" rel="noopener">official RSGB mock papers</a> in the last fortnight.</p>
       </article>`;
@@ -600,6 +600,7 @@
         <label class="field">Target exam date<input type="date" id="st-target" value="${S.settings.target}"></label>
         <label class="field">New cards per day<input type="number" min="2" max="30" id="st-new" value="${S.settings.newPerDay}"></label>
         <label class="field">Speech speed<input type="range" min="0.7" max="1.3" step="0.05" id="st-rate" value="${S.settings.rate}"></label>
+        <label class="field check"><input type="checkbox" id="st-real" ${S.settings.exRealism ? "checked" : ""}> Exam realism for the EX308 booklet<small>Search and jumping to the right page are switched off, as in the real exam. Turn it on for the final week.</small></label>
         <button class="go alt" data-act="test-voice">Test voice</button>
         <button class="go" data-act="save-settings">Save settings</button>
       </article>
@@ -653,6 +654,7 @@
       const next = () => { ps.forEach(p => p.classList.remove("reading")); if (i >= l.body.length || view !== "lesson") return; ps[i].classList.add("reading"); say([{ key: `L:${l.id}:${i}`, text: l.body[i] }], () => { i++; next(); }); };
       return next();
     }
+    if (a === "ex308") return openBooklet();
     if (a === "practise") return practiseLesson();
     if (a === "warmup") {
       const l = LESSONS.find(x => x.id === ctx.id);
@@ -699,6 +701,7 @@
       S.settings.target = $("#st-target").value || S.settings.target;
       S.settings.newPerDay = Math.max(2, Math.min(30, +$("#st-new").value || 8));
       S.settings.rate = +$("#st-rate").value;
+      S.settings.exRealism = !!$("#st-real")?.checked;
       save(); return go("home");
     }
   });
@@ -706,14 +709,27 @@
     const k = e.target.dataset.note; if (!k) return;
     S.notes[k] = { t: e.target.value, u: Date.now() }; save();
   });
-  document.querySelector(".brand").addEventListener("click", () => go("home"));
+  document.querySelector(".brand").addEventListener("click", () => { if (window.Booklet) Booklet.close(); go("home"); });
+  // EX308 booklet: one button in the top bar on every screen; opens over the current screen.
+  function bookletSection() {
+    const it = (view === "session" || view === "card") && ctx.cur;
+    if (!it) return null;
+    if (it.key === "g:colour" || it.code === "9C1") return "colours";
+    if (it.booklet || it.code === "1H1") return "schedule";
+    if (it.code === "7B1") return "bandplans";
+    if (it.calc) return "formulae";
+    return null;
+  }
+  function openBooklet() { if (window.Booklet) Booklet.open(bookletSection()); }
+  if (window.Booklet) Booklet.setup({ realism: () => !!S.settings.exRealism, inMock: () => !!(ctx && ctx.mock) });
+  document.querySelector("#ex308-btn").addEventListener("click", openBooklet);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); });
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   // Keep a copy of the whole app so it opens with no signal. Pages reached through the login
   // redirect aren't stored by the service worker, so the app files are fetched directly here.
   const SHELL = ["/", "/index.html", "/app.js", "/style.css", "/version.json", "/data/version.js", "/data/sections.js", "/data/questions.js", "/data/generators.js",
-    "/data/lessons.js", "/data/manual-lessons.js", "/data/ex308.js", "/manifest.webmanifest", "/icon.svg", "/icon-180.png", "/icon-192.png", "/audio/manifest.json"];
+    "/data/lessons.js", "/data/manual-lessons.js", "/data/ex308.js", "/data/ex308-book.js", "/booklet.js", "/manifest.webmanifest", "/icon.svg", "/icon-180.png", "/icon-192.png", "/audio/manifest.json"];
   async function cacheShell() {
     if (!("caches" in window) || !navigator.onLine) return;
     const cache = await caches.open("int-trainer-v1");
