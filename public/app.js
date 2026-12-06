@@ -280,7 +280,7 @@
       <h2>Section readiness</h2>
       <div class="bars">${SECTIONS.map(s => { const p = readiness(s.n); return `<button class="bar" data-act="drill" data-sec="${s.n}"><span class="bl">${s.n}. ${s.short}</span><span class="bt"><span style="width:${p}%" class="${p >= 70 ? "ok" : p >= 35 ? "mid" : ""}"></span></span><span class="bn">${p}%</span></button>`; }).join("")}</div>
       ${S.mocks.length ? `<h2>Mock results</h2><div class="mocks">${S.mocks.slice(-5).map(m => `<span class="${m.score >= 28 ? "pass" : "fail"}">${m.score}/46</span>`).join("")}</div>` : ""}
-      <p class="foot"><button class="link" data-go="settings">Settings</button> · <button class="link" data-act="ex308">EX308 booklet</button> · <a href="https://rsgb.org/main/clubs-training/training-resources/mock-exams/" target="_blank" rel="noopener">RSGB mock papers</a></p>`;
+      <p class="foot"><button class="link" data-go="settings">Settings</button> · <button class="link" data-act="ex308">EX308 booklet</button> · <a href="https://rsgb.org/main/clubs-training/training-resources/mock-exams/" target="_blank" rel="noopener">RSGB mock papers</a> · <button class="link" data-act="suggest">Suggest a feature</button></p>`;
   }
 
   /* Session: works for daily review, section drills, calc and booklet drills */
@@ -668,6 +668,7 @@
       return next();
     }
     if (a === "ex308") return openBooklet();
+    if (a === "suggest") { go("settings"); const t = $("#idea-text"); if (t) { t.scrollIntoView({ block: "center" }); t.focus({ preventScroll: true }); } return; }
     if (a === "report") return openReport(b.dataset.n == null ? ctx.cur : ctx.wrong[+b.dataset.n].it, b.dataset.n == null ? ctx.answered : ctx.wrong[+b.dataset.n].picked, b);
     if (a === "idea-value") { app.querySelectorAll("#idea-value .chip").forEach(c => c.setAttribute("aria-pressed", String(c === b && c.getAttribute("aria-pressed") !== "true"))); return; }
     if (a === "idea-send") return sendIdea(b);
