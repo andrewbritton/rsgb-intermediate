@@ -174,3 +174,27 @@ tr:has(+ .ex-note) td { border-bottom: 0; }
 .ex-row dt { color: var(--muted); font-size: 12.5px; padding-top: 1px; }
 .ex-row dd { margin: 0; white-space: pre-line; }
 .ex-row.ex-hit { background: color-mix(in srgb, var(--amber) 22%, var(--panel)); border-color: var(--amber); }
+/* feedback */
+.report-link { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 2px; text-align: left; }
+.report-link:disabled { color: var(--green, var(--muted)); }
+.reasons { display: grid; gap: 6px; margin: 10px 0; }
+.reason { display: flex; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+.reason input { width: 18px; height: 18px; }
+.modal textarea, .set-card textarea, .fb-reply { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 6px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.chip { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 14px; }
+.chip[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1a1206; font-weight: 600; }
+.inbox-badge { display: block; width: 100%; margin-bottom: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--amber); background: color-mix(in srgb, var(--amber) 15%, var(--panel)); color: var(--text); font: inherit; font-weight: 600; }
+.fb { margin-bottom: 12px; }
+.fb:not(.new) { opacity: .75; }
+.fb-q { font-size: 15px; }
+.fb-opts { list-style: none; padding: 0; margin: 6px 0; font-size: 14px; display: grid; gap: 3px; }
+.fb-opts .ok { color: var(--green, inherit); font-weight: 600; }
+.fb-opts .no { color: var(--red); }
+.fb-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ty { text-align: left; }
+.ty-reply { font-style: italic; color: var(--muted); }
+.mock-wrong { text-align: left; margin: 14px 0; }
+.mock-wrong summary { font-weight: 600; cursor: pointer; padding: 6px 0; }
+.mw { border-top: 1px solid var(--line); padding: 10px 0; }
+.mw-q { margin: 0 0 4px; }

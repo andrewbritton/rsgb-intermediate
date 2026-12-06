@@ -39,3 +39,15 @@ Every deploy that people should know about gets a release note, so the app can s
 1. Bump `window.APP_VERSION` in `public/data/version.js`.
 2. In `public/version.json`, set `version` to the same number and add a note: `version`, `date`, `title`, two or three plain-English `lines`, `notify` (true for important updates: new content or features, changes people will notice, corrected answers; false for typos and behind-the-scenes fixes) and `audio` (true if it brings new Cori recordings).
 3. Push once. Important updates show the pop-up (never mid-session); quiet ones install the next time the app starts. New audio is only ever offered, never downloaded unasked.
+
+## Reports and suggestions
+
+After a wrong answer (and on the mock results screen) learners can tap "I think this answer is wrong or confusing";
+Settings has "Suggest a feature". Both go to `/api/feedback` (Netlify Blobs store `feedback`). Andy sees a
+badge on the home screen and resolves them in the in-app inbox; "Fixed" / "Done" queues a thank-you the
+sender sees next time they open the app. Environment variables (Netlify → Site configuration → Environment variables):
+
+- `NTFY_TOPIC` – ntfy topic to ping on each new report or suggestion (no topic, no ping)
+- `NTFY_TOKEN` – optional ntfy access token for a protected topic
+- `NTFY_SERVER` – optional, defaults to `https://ntfy.sh`
+- `ADMIN_USERS` – optional comma-separated usernames who see the inbox, defaults to `andy`

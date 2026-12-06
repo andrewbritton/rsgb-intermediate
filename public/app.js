@@ -241,10 +241,11 @@
 
   /* ── VIEWS ── */
   let view = "home", ctx = {};
-  function go(v, c = {}) { hush(); clearInterval(ctx.timer); view = v; ctx = c; render(); window.scrollTo(0, 0); if (pendingUpdate && !updateBusy()) showUpdatePrompt(pendingUpdate); }
+  const FB = { admin: false, unread: 0, sent: new Set(), thanks: null }; // feedback state, see FEEDBACK below
+  function go(v, c = {}) { hush(); clearInterval(ctx.timer); view = v; ctx = c; render(); window.scrollTo(0, 0); if (pendingUpdate && !updateBusy()) showUpdatePrompt(pendingUpdate); else if (FB.thanks) showThanks(); }
 
   function render() {
-    ({ home, session, card: session, done, lessons, lesson, sections, mock, mockdone, listen, settings, calc }[view] || home)();
+    ({ home, session, card: session, done, lessons, lesson, sections, mock, mockdone, listen, settings, calc, inbox }[view] || home)();
   }
 
   function home() {
@@ -255,6 +256,7 @@
     const mathsTotal = LESSONS.filter(l => l.track === "maths").length;
     const overall = readiness();
     app.innerHTML = `
+      ${FB.admin && FB.unread ? `<button class="inbox-badge" data-go="inbox">📬 ${FB.unread} new in your reports inbox</button>` : ""}
       <section class="hero">
         <div class="meter"><svg viewBox="0 0 120 70" aria-hidden="true"><path d="M10 64 A50 50 0 0 1 110 64" class="arc"/><path d="M10 64 A50 50 0 0 1 110 64" class="arc on" style="stroke-dasharray:${157 * overall / 100} 200"/></svg><div class="meter-n">${overall}<small>%</small></div><div class="meter-l">exam ready</div></div>
         <div class="stats">
@@ -312,6 +314,7 @@
             ${!it.order[ctx.answered].ok && manualChapter(it.code) ? `<p class="manual">📖 Read up: Manual chapter ${manualChapter(it.code)}, ${esc(MANUAL[manualChapter(it.code)])}</p>` : ""}
             <button class="say" data-act="sayx" aria-label="Read explanation aloud">🔊</button>
           </div>
+          ${!it.order[ctx.answered].ok && !ctx.mock ? reportLink(it) : ""}
           ${QBY[it.key] ? `<details class="note"${S.notes[it.key] ? " open" : ""}><summary>My notes${S.notes[it.key] ? "" : " (add a note or manual page)"}</summary><textarea data-note="${it.key}" rows="2" placeholder="e.g. Manual p.42, or your own memory trick">${esc((S.notes[it.key] || {}).t || "")}</textarea></details>` : ""}
           <button class="go" data-act="next">${ctx.queue.length ? "Next" : "Finish"}</button>` : ""}
       </article>`;
@@ -330,7 +333,7 @@
     }
     // a missed card comes back once at the end of the session
     if (!ok && !ctx.retry.has(it.key)) { ctx.retry.add(it.key); ctx.queue.push(it.key); }
-    if (ctx.mock) ctx.mockAns.push({ sec: it.sec, ok });
+    if (ctx.mock) { ctx.mockAns.push({ sec: it.sec, ok }); if (!ok) (ctx.mockWrong ||= []).push({ it, picked: i }); }
     // first attempt at each card this session, for the "what to read next" suggestion
     ctx.log ||= [];
     if (!ctx.log.some(e => e.k === it.key)) ctx.log.push({ k: it.key, ok });
@@ -491,7 +494,7 @@
     for (const a of ctx.mockAns) { const b = bySec[a.sec] ||= [0, 0]; b[1]++; if (a.ok) b[0]++; }
     const score = ctx.mockAns.filter(a => a.ok).length;
     S.mocks.push({ d: Date.now(), score, bySec }); save();
-    go("mockdone", { score, bySec, answered: ctx.mockAns.length, log: ctx.log });
+    go("mockdone", { score, bySec, answered: ctx.mockAns.length, log: ctx.log, wrong: ctx.mockWrong || [] });
   }
 
   /* After a session: find the weakest manual chapter and suggest it.
@@ -558,6 +561,7 @@
         <p>${score >= 28 ? `That's ${score - 28} above the pass mark.` : `${28 - score} more needed to pass.`}</p>
         <div class="bars">${SECTIONS.map(s => { const b = bySec[s.n] || [0, s.weight]; const p = Math.round(100 * b[0] / (b[1] || 1)); return `<div class="bar"><span class="bl">${s.n}. ${s.short}</span><span class="bt"><span style="width:${p}%" class="${p >= 70 ? "ok" : p >= 50 ? "mid" : ""}"></span></span><span class="bn">${b[0]}/${b[1]}</span></div>`; }).join("")}</div>
         ${suggestionCard(ctx.log)}
+        ${ctx.wrong && ctx.wrong.length ? `<details class="mock-wrong"><summary>Questions you missed (${ctx.wrong.length})</summary>${ctx.wrong.map((w, n) => `<div class="mw"><p class="mw-q"><span class="tag">${esc(w.it.code)}</span> ${esc(w.it.q)}</p><p class="small">You said: ${esc(w.it.order[w.picked].t)}<br>Answer: <b>${esc(w.it.order.find(o => o.ok).t)}</b></p>${reportLink(w.it, n)}</div>`).join("")}</details>` : ""}
         <button class="go" data-go="home">Home</button>
       </article>`;
   }
@@ -611,6 +615,15 @@
         <p class="small">Do this on Wi-Fi before a flight or a trip with no signal. If new lessons have been added since, download again to get their audio.</p>
       </article>
       <article class="card set-card">
+        <h2 class="set-h">Suggest a feature</h2>
+        <p class="small">Something that would make studying easier? It goes straight to Andy.</p>
+        <textarea id="idea-text" rows="3" maxlength="2000" placeholder="e.g. A timer for each question in practice mode"></textarea>
+        <div class="chips" id="idea-value">${["Nice to have", "Would help a lot", "Really need it"].map(v => `<button class="chip" data-act="idea-value" data-v="${v}">${v}</button>`).join("")}</div>
+        <button class="go alt" data-act="idea-send">Send suggestion</button>
+        <p class="small" id="idea-status"></p>
+        ${FB.admin ? `<button class="go alt" data-go="inbox">📬 Open the reports inbox${FB.unread ? ` (${FB.unread} new)` : ""}</button>` : ""}
+      </article>
+      <article class="card set-card">
         <h2 class="set-h">What's new</h2>
         <div id="whats-new"><p class="small">Loading…</p></div>
         <p class="small">You're on version ${window.APP_VERSION || 1}.</p>
@@ -655,6 +668,11 @@
       return next();
     }
     if (a === "ex308") return openBooklet();
+    if (a === "report") return openReport(b.dataset.n == null ? ctx.cur : ctx.wrong[+b.dataset.n].it, b.dataset.n == null ? ctx.answered : ctx.wrong[+b.dataset.n].picked, b);
+    if (a === "idea-value") { app.querySelectorAll("#idea-value .chip").forEach(c => c.setAttribute("aria-pressed", String(c === b && c.getAttribute("aria-pressed") !== "true"))); return; }
+    if (a === "idea-send") return sendIdea(b);
+    if (a === "fb-resolve") return resolveFeedback(b);
+    if (a === "fb-filter") { ctx.filter = b.dataset.f; return render(); }
     if (a === "practise") return practiseLesson();
     if (a === "warmup") {
       const l = LESSONS.find(x => x.id === ctx.id);
@@ -880,6 +898,151 @@
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
   setTimeout(() => { maybeOfferNewAudio().catch(() => {}); checkForUpdate(); }, 2500);
+
+  /* ── FEEDBACK ──
+     "I think this answer is wrong / confusing" after a wrong answer, and "Suggest a feature" in Settings.
+     Both go to /api/feedback, which saves them and pings Andy's phone through ntfy. Andy reads and
+     resolves them in the inbox; marking one fixed queues a thank-you that the sender sees next time.
+     If there's no signal, sends wait in localStorage and go with the next app start. */
+  const FBQ = "rsgb-fb-queue";
+  const fbQueue = () => { try { return JSON.parse(localStorage.getItem(FBQ)) || []; } catch { return []; } };
+  async function fbPost(body) {
+    const r = await fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin", cache: "no-store" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || "failed"), { status: r.status });
+    return j;
+  }
+  async function fbSend(body) {
+    body.version = String(window.APP_VERSION || 1);
+    try { await fbPost(body); return "sent"; }
+    catch (e) {
+      if (e.status && e.status !== 503) throw e;
+      try { const q = fbQueue(); q.push(body); localStorage.setItem(FBQ, JSON.stringify(q.slice(-30))); } catch {}
+      return "queued";
+    }
+  }
+  const REASONS = ["The marked answer is wrong", "The question is confusing", "The explanation didn't help", "Typo or spelling"];
+  function reportLink(it, n) {
+    const done = FB.sent.has(it.key);
+    return `<button class="link report-link" data-act="report"${n == null ? "" : ` data-n="${n}"`} ${done ? "disabled" : ""}>${done ? "✓ Reported, thank you" : "⚑ I think this answer is wrong or confusing"}</button>`;
+  }
+  function openReport(it, picked, link) {
+    if (!it || document.querySelector(".modal-back")) return;
+    const back = document.createElement("div");
+    back.className = "modal-back";
+    back.innerHTML = `
+      <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="rp-title">
+        <h1 id="rp-title">Report this question</h1>
+        <p class="small">${esc(it.code)} · ${esc(it.q.length > 110 ? it.q.slice(0, 110) + "…" : it.q)}</p>
+        <div class="reasons">${REASONS.map((r, i) => `<label class="reason"><input type="radio" name="rp" value="${esc(r)}" ${i === 0 ? "checked" : ""}> ${esc(r)}</label>`).join("")}</div>
+        <textarea id="rp-note" rows="3" maxlength="1000" placeholder="Anything else? (optional) e.g. the manual says 26 dB on page 48"></textarea>
+        <p class="small" id="rp-status"></p>
+        <button class="go" id="rp-send">Send</button>
+        <button class="go alt" id="rp-cancel">Cancel</button>
+      </div>`;
+    document.body.appendChild(back);
+    const close = () => back.remove();
+    back.addEventListener("click", e => { if (e.target === back) close(); });
+    back.querySelector("#rp-cancel").onclick = close;
+    back.querySelector("#rp-send").onclick = async e => {
+      const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Sending…";
+      try {
+        const how = await fbSend({ action: "report", reason: back.querySelector('input[name="rp"]:checked').value, note: back.querySelector("#rp-note").value.trim(),
+          q: { key: it.key, code: it.code, text: it.q, options: it.order.map(o => ({ t: o.t, ok: !!o.ok })), picked: it.order[picked]?.t || "", explain: it.x || "" } });
+        FB.sent.add(it.key);
+        if (link) { link.disabled = true; link.textContent = how === "queued" ? "✓ Saved, it'll send when you're back online" : "✓ Reported, thank you"; }
+        close();
+      } catch (err) { back.querySelector("#rp-status").textContent = err.message; btn.disabled = false; btn.textContent = "Send"; }
+    };
+  }
+  async function sendIdea(btn) {
+    const text = $("#idea-text").value.trim(), st = $("#idea-status");
+    if (!text) { st.textContent = "Type your idea first."; return; }
+    const value = app.querySelector('#idea-value .chip[aria-pressed="true"]')?.dataset.v || "";
+    btn.disabled = true;
+    try {
+      const how = await fbSend({ action: "idea", text, value });
+      $("#idea-text").value = ""; app.querySelectorAll("#idea-value .chip").forEach(c => c.removeAttribute("aria-pressed"));
+      st.textContent = how === "queued" ? "Saved. It'll send when you're back online." : "Sent, thank you!";
+    } catch (err) { st.textContent = err.message; }
+    btn.disabled = false;
+  }
+
+  // App start: send anything queued offline, then collect thank-yous (and Andy's unread count).
+  async function fbHello() {
+    for (const body of fbQueue()) { try { await fbPost(body); const q = fbQueue(); q.shift(); localStorage.setItem(FBQ, JSON.stringify(q)); } catch { break; } }
+    const h = await fbPost({ action: "hello" });
+    FB.admin = !!h.admin; FB.unread = h.unread || 0;
+    if (view === "home" || view === "settings") render();
+    if (h.thanks && h.thanks.length) FB.thanks = h.thanks;
+    showThanks();
+  }
+  function showThanks() {
+    if (!FB.thanks || updateBusy() || document.querySelector(".modal-back")) return;
+    const list = FB.thanks; FB.thanks = null;
+    const line = t => t.type === "report"
+      ? (t.status === "fixed" ? `You flagged question <b>${esc(t.code)}</b>${t.text ? ` (“${esc(t.text.slice(0, 70))}${t.text.length > 70 ? "…" : ""}”)` : ""}. You were right, and it's been corrected.` : `About question <b>${esc(t.code)}</b> that you flagged:`)
+      : (t.status === "fixed" ? `Your suggestion “${esc((t.text || "").slice(0, 80))}” is now in the app.` : `About your suggestion “${esc((t.text || "").slice(0, 80))}”:`);
+    const back = document.createElement("div");
+    back.className = "modal-back";
+    back.innerHTML = `
+      <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="ty-title">
+        <div class="up-icon" aria-hidden="true">🙏</div>
+        <h1 id="ty-title">Thank you${USER && USER !== "me" ? `, ${esc(USER.charAt(0).toUpperCase() + USER.slice(1))}` : ""}</h1>
+        ${list.map(t => `<div class="ty"><p>${line(t)}</p>${t.reply ? `<p class="ty-reply">Andy: “${esc(t.reply)}”</p>` : ""}</div>`).join("")}
+        <button class="go" id="ty-ok">Nice</button>
+      </div>`;
+    document.body.appendChild(back);
+    back.querySelector("#ty-ok").onclick = () => back.remove();
+  }
+
+  // Andy's inbox
+  function inbox() {
+    if (!FB.admin) return go("home");
+    const f = ctx.filter || "new";
+    app.innerHTML = `
+      <div class="crumb"><button class="link" data-go="home">‹ Home</button><span>Reports inbox</span><span></span></div>
+      <div class="chips">${[["new", "New"], ["report", "Reports"], ["idea", "Suggestions"], ["all", "All"]].map(([k, n]) => `<button class="chip" data-act="fb-filter" data-f="${k}" aria-pressed="${f === k}">${n}</button>`).join("")}</div>
+      <div id="fb-list"><p class="small">Loading…</p></div>`;
+    const draw = () => {
+      const el = $("#fb-list"); if (!el || !ctx.items) return;
+      const items = ctx.items.filter(x => f === "all" || (f === "new" ? x.status === "new" : x.type === f));
+      el.innerHTML = items.length ? items.map(x => `
+        <article class="card fb ${x.status}" data-id="${esc(x.id)}">
+          <div class="tag">${x.type === "report" ? "⚑ Report" : "💡 Suggestion"} · ${esc(x.user)} · ${esc(new Date(x.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} · v${esc(x.version || "?")}${x.status !== "new" ? ` · <b>${x.status === "fixed" ? (x.type === "idea" ? "Done" : "Fixed") : "No problem"}</b>` : ""}</div>
+          ${x.type === "report" ? `
+            <p><b>${esc(x.reason)}</b>${x.note ? `: “${esc(x.note)}”` : ""}</p>
+            <p class="fb-q"><span class="tag">${esc(x.q.code)}</span> ${esc(x.q.text)}</p>
+            <ul class="fb-opts">${x.q.options.map(o => `<li class="${o.ok ? "ok" : o.t === x.q.picked ? "no" : ""}">${o.ok ? "✓" : o.t === x.q.picked ? "✗" : "·"} ${esc(o.t)}</li>`).join("")}</ul>
+            ${x.q.explain ? `<details><summary class="small">Explanation shown</summary><p class="small">${esc(x.q.explain)}</p></details>` : ""}
+            <p class="small">Question id: ${esc(x.q.key)}</p>` : `
+            <p>${esc(x.text)}</p>${x.value ? `<p class="small">${esc(x.value)}</p>` : ""}`}
+          ${x.reply ? `<p class="ty-reply">You replied: “${esc(x.reply)}”</p>` : ""}
+          ${x.status === "new" ? `
+            <textarea class="fb-reply" rows="2" maxlength="600" placeholder="Reply to ${esc(x.user)} (optional, shown with the thank-you)"></textarea>
+            <div class="fb-btns">
+              <button class="go" data-act="fb-resolve" data-s="fixed">${x.type === "idea" ? "Done, it's in" : "Fixed"}</button>
+              <button class="go alt" data-act="fb-resolve" data-s="no-problem">${x.type === "idea" ? "Not now" : "Not a problem"}</button>
+            </div>
+            <p class="small">${x.type === "idea" ? "Done" : "Fixed"} sends ${esc(x.user)} a thank-you next time they open the app, so press it once the change is live. A reply is sent either way.</p>` : `
+            <button class="link" data-act="fb-resolve" data-s="new">Move back to New</button>`}
+        </article>`).join("") : `<p class="small center">${f === "new" ? "Nothing new. All clear." : "Nothing here yet."}</p>`;
+    };
+    if (ctx.items) draw();
+    else fbPost({ action: "list" }).then(j => { ctx.items = j.items; draw(); }).catch(e => { const el = $("#fb-list"); if (el) el.innerHTML = `<p class="small">Couldn't load: ${esc(e.message)}</p>`; });
+  }
+  async function resolveFeedback(b) {
+    const card = b.closest(".fb"), id = card.dataset.id;
+    card.querySelectorAll("button").forEach(x => { x.disabled = true; });
+    try {
+      const j = await fbPost({ action: "resolve", id, status: b.dataset.s, reply: card.querySelector(".fb-reply")?.value.trim() || "" });
+      const i = ctx.items.findIndex(x => x.id === id); if (i >= 0) ctx.items[i] = j.item;
+      FB.unread = ctx.items.filter(x => x.status === "new").length;
+      render();
+    } catch (e) { card.querySelectorAll("button").forEach(x => { x.disabled = false; }); alert("Couldn't save: " + e.message); }
+  }
+  setTimeout(() => fbHello().catch(() => {}), 1500);
+  if (new URLSearchParams(location.search).get("open") === "inbox") setTimeout(() => FB.admin && go("inbox"), 2500);
 
   // deep link from the reminder: /?start=daily
   if (new URLSearchParams(location.search).get("start") === "daily") { render(); setTimeout(() => app.querySelector('[data-act="daily"]')?.click(), 50); }
