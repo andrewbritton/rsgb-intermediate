@@ -351,6 +351,13 @@ window.LESSONS.push(
       "The power amplifier, or PA, turns DC power from the supply into RF power. It's never perfect: some always becomes heat.",
       "Efficiency is RF out divided by DC in. A PA taking 100 watts of DC at 60 percent efficiency gives 60 watts of RF, and 40 watts of heat for the heatsink to get rid of."
     ] },
+  { id: "c9-2", track: "manual", ch: 7, title: "Key clicks and chirp", codes: ["3G4", "3G5"],
+    body: [
+      "Switch a carrier on and off with perfectly sharp edges and you create sidebands spreading well either side. They're heard as clicks on nearby frequencies: key clicks.",
+      "The cure is shaping: give each Morse element gently sloped rise and fall. That keeps the signal narrow.",
+      "Chirp is a different fault. The frequency slides each time you key, because the oscillator is being disturbed, often by its supply voltage dipping.",
+      "The cure for chirp: a stable supply, a buffer stage, and keying a later stage rather than the oscillator itself."
+    ] },
   { id: "c7-4", track: "manual", ch: 7, title: "Generating SSB", codes: ["3E1", "3E2"],
     body: [
       "SSB starts in a balanced modulator, which mixes the audio with a carrier but balances the carrier out. What comes out is two sidebands and no carrier.",
@@ -444,13 +451,6 @@ window.LESSONS.push(
       "They're worse when an amplifier is overdriven into distortion.",
       "The cure is a low-pass filter at the transmitter output. It passes the wanted frequency and blocks everything above it, including the harmonics. Any unwanted output like this is called a spurious emission."
     ] },
-  { id: "c9-2", track: "manual", ch: 9, title: "Key clicks and chirp", codes: ["3G4", "3G5"],
-    body: [
-      "Switch a carrier on and off with perfectly sharp edges and you create sidebands spreading well either side. They're heard as clicks on nearby frequencies: key clicks.",
-      "The cure is shaping: give each Morse element gently sloped rise and fall. That keeps the signal narrow.",
-      "Chirp is a different fault. The frequency slides each time you key, because the oscillator is being disturbed, often by its supply voltage dipping.",
-      "The cure for chirp: a stable supply, a buffer stage, and keying a later stage rather than the oscillator itself."
-    ] },
   { id: "c9-3", track: "manual", ch: 9, title: "Checking your own signal", codes: ["6D3"], ids: ["6D4-1"],
     body: [
       "The best way to see harmonics is a spectrum analyser. It shows strength against frequency, so each harmonic appears as its own line.",
@@ -482,6 +482,13 @@ window.LESSONS.push(
       "Amateur coax is normally 50 ohms. TV and satellite coax is 75 ohms.",
       "Twin feeder, or ladder line, has two parallel wires. It doesn't radiate because the currents in the two wires are equal and opposite, so their fields cancel. Keep it clear of metal objects, which unbalance it.",
       "A feeder's characteristic impedance depends on the size and spacing of its conductors, not on its length. At microwave frequencies, hollow metal waveguides can be used instead."
+    ] },
+  { id: "c14-3", track: "manual", ch: 11, title: "Decibels", codes: ["9B1"], gens: ["dbRatio", "dbW"],
+    body: [
+      "Decibels describe ratios of power. You only need two facts: 3 decibels doubles the power, and 10 decibels multiplies it by ten.",
+      "Build the rest from those. 6 decibels is times 4; 13 is times 20; 20 is times 100. A loss works the other way: minus 3 halves, minus 10 is a tenth.",
+      "In a system, gains and losses simply add up. 10 decibels of gain then 3 of loss is 7 decibels overall, about 5 times.",
+      "dBW is relative to 1 watt: 10 watts is 10 dBW, 100 watts is 20 dBW, and each doubling adds 3."
     ] },
   { id: "c11-2", track: "manual", ch: 11, title: "Feeder losses", codes: ["4A2"], gens: ["feeder"],
     body: [
@@ -582,12 +589,5 @@ window.LESSONS.push(
       "With a voltmeter and an ammeter you can work out power: watts equals volts times amps.",
       "12 volts at 2.5 amps is 30 watts.",
       "That's a handy check on how much a transceiver or amplifier is drawing from its supply, and, together with the RF output, its efficiency."
-    ] },
-  { id: "c14-3", track: "manual", ch: 14, title: "Decibels", codes: ["9B1"], gens: ["dbRatio", "dbW"],
-    body: [
-      "Decibels describe ratios of power. You only need two facts: 3 decibels doubles the power, and 10 decibels multiplies it by ten.",
-      "Build the rest from those. 6 decibels is times 4; 13 is times 20; 20 is times 100. A loss works the other way: minus 3 halves, minus 10 is a tenth.",
-      "In a system, gains and losses simply add up. 10 decibels of gain then 3 of loss is 7 decibels overall, about 5 times.",
-      "dBW is relative to 1 watt: 10 watts is 10 dBW, 100 watts is 20 dBW, and each doubling adds 3."
     ] }
 );

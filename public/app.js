@@ -311,7 +311,7 @@
           <div class="explain ${it.order[ctx.answered].ok ? "good" : "bad"}">
             <strong>${it.order[ctx.answered].ok ? pickPraise() : "Not quite."}</strong> ${esc(it.x)}
             ${it.hook ? `<p class="hook">💡 ${esc(it.hook)}</p>` : ""}
-            ${!it.order[ctx.answered].ok && manualChapter(it.code) ? `<p class="manual">📖 Read up: Manual chapter ${manualChapter(it.code)}, ${esc(MANUAL[manualChapter(it.code)])}</p>` : ""}
+            ${!it.order[ctx.answered].ok && manualChapter(it.code) ? `<p class="manual">📖 Read up: Manual chapter ${manualChapter(it.code)}, ${esc(MANUAL[manualChapter(it.code)])}${manualPage(it.code) ? `, around p.${manualPage(it.code)}` : ""}</p>` : ""}
             <button class="say" data-act="sayx" aria-label="Read explanation aloud">🔊</button>
           </div>
           ${!it.order[ctx.answered].ok && !ctx.mock ? reportLink(it) : ""}
@@ -390,12 +390,12 @@
     const track = ctx.track || "section";
     const list = LESSONS.filter(l => l.track === track);
     if (track === "manual") {
-      let lastCh = 0;
+      let lastCh = 0, nInCh = 0;
       app.innerHTML = `
       <div class="crumb"><button class="link" data-go="home">‹ Home</button><span>Manual lessons</span><span></span></div>
       <p class="intro">Bite-size lessons in the same order as the Intermediate Licence Manual. Have a guess first, read or listen, then answer the questions straight away. Those cards then come back in your daily sessions.</p>
-      ${list.map(l => { const head = l.ch !== lastCh ? `${lastCh ? "</div>" : ""}<h2>Chapter ${l.ch}: ${esc(MANUAL[l.ch])}</h2><div class="list">` : ""; lastCh = l.ch;
-        return head + `<button class="row" data-act="lesson" data-id="${l.id}"><span class="num">${S.lessons[l.id] ? "✓" : l.id.split("-")[1]}</span><span>${esc(l.title)}<small>${lessonCards(l).length} questions</small></span></button>`; }).join("")}</div>
+      ${list.map(l => { if (l.ch !== lastCh) nInCh = 0; nInCh++; const head = l.ch !== lastCh ? `${lastCh ? "</div>" : ""}<h2>Chapter ${l.ch}: ${esc(MANUAL[l.ch])}</h2><div class="list">` : ""; lastCh = l.ch;
+        return head + `<button class="row" data-act="lesson" data-id="${l.id}"><span class="num">${S.lessons[l.id] ? "✓" : nInCh}</span><span>${esc(l.title)}<small>${lessonCards(l).length} questions</small></span></button>`; }).join("")}</div>
       <p class="small">Chapter 15 of the manual is about the exam itself, so there are no lessons for it.</p>`;
       return;
     }
