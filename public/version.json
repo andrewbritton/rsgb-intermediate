@@ -1,6 +1,18 @@
 {
-  "version": 2,
+  "version": 3,
   "notes": [
+    {
+      "version": 3,
+      "date": "2026-12-06",
+      "notify": false,
+      "audio": false,
+      "title": "Manual page numbers",
+      "lines": [
+        "After a wrong answer, “Read up” now gives the manual page as well as the chapter, checked against the book.",
+        "Three lessons moved to the chapter where the manual actually covers them.",
+        "“Suggest a feature” link at the bottom of the home page."
+      ]
+    },
     {
       "version": 2,
       "date": "2026-12-06",
